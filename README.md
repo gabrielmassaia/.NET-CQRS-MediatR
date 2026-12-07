@@ -1,4 +1,4 @@
-﻿# CleanArchReference — Projeto Referência de Estudo
+﻿# CleanArchReference: Projeto Referência de Estudo
 
 > **Clean Architecture · CQRS · Design Patterns · Boas Práticas .NET 9 + React 19**
 >
@@ -13,12 +13,12 @@ Este projeto serve como **material de estudo prático** sobre:
 
 | Pattern / Prática | Onde ver |
 |---|---|
-| **Clean Architecture** (6+1 projetos) | Separação total entre camadas — Domain sem dependências |
+| **Clean Architecture** (6+1 projetos) | Separação total entre camadas, Domain sem dependências |
 | **CQRS** com MediatR | Commands vs Queries, `IRequest<T>`, pipelines |
 | **Validação com FluentValidation** | `ValidationBehavior<TRequest, TResponse>` pipeline |
 | **Domain Events** `INotification` | Side effects desacoplados (cache, search indexing) |
 | **Repository Pattern + UnitOfWork** | `IUnitOfWork.CompleteAsync()` centraliza transações |
-| **Strategy Pattern** | `TributaryRulesEngine` — regras por regime tributário |
+| **Strategy Pattern** | `TributaryRulesEngine`, regras por regime tributário |
 | **Decorator Pattern** | `CachedDashboardAppService` decorando `IDashboardAppService` |
 | **Fluent Builder / Configurations** | EF Core Fluent API em arquivos `Configuration/` |
 | **AutoMapper Profiles** | ViewModels ↔ Models mapping |
@@ -49,13 +49,22 @@ Este projeto serve como **material de estudo prático** sobre:
 
 ## Como Rodar
 
+### Pré-requisitos
+
+- [Docker](https://docs.docker.com/get-docker/) com Docker Compose v2 (nada mais precisa estar instalado)
+- Portas livres no host: `3000`, `3001`, `8080`, `5432`, `6379` e `7700`
+
 ### Docker Compose (recomendado)
 
 ```bash
-docker compose up --build -d
+docker compose up -d
 ```
 
-A stack (5 containers) fica pronta em ~30 segundos. Dados de demonstração populados automaticamente.
+Na primeira execução as imagens são construídas automaticamente (alguns minutos). Depois disso a stack (5 containers) fica pronta em ~30 segundos, com migrations aplicadas e dados de demonstração populados automaticamente. Use `docker compose up --build -d` para forçar a reconstrução após alterar o código.
+
+Para parar e limpar tudo (incluindo os dados): `docker compose down -v`.
+
+> Se alguma porta já estiver em uso (por exemplo um PostgreSQL ou Redis local), o `up` falha com `port is already allocated`. Pare o serviço que usa a porta ou altere o lado esquerdo do mapeamento em `docker-compose.yml` (ex.: `"5433:5432"`).
 
 ### Script auxiliar
 
@@ -89,11 +98,11 @@ Api → Application → Domain
 Api → IoC → Infrastructure.Data → Domain
 ```
 
-O **Domain** é o centro — zero dependências de infraestrutura, banco ou HTTP.
+O **Domain** é o centro: zero dependências de infraestrutura, banco ou HTTP.
 
 | Projeto | Responsabilidade | Pattern |
 |---|---|---|
-| `Domain` | Commands, Handlers, Validators, Models, Repository interfaces, Domain Events, Domain Services | **Pure Domain** — zero dependências externas |
+| `Domain` | Commands, Handlers, Validators, Models, Repository interfaces, Domain Events, Domain Services | **Pure Domain**, zero dependências externas |
 | `Application` | ViewModels, AppServices (fachadas finas), AutoMapper Profiles | **Facade + DTO** |
 | `Infrastructure.Data` | EF Core DbContext, Repositories concretos, Migrations, Seed | **Repository + UnitOfWork** |
 | `Infrastructure.CrossCutting.IoC` | DI composition root (ProjectBootstrapper) | **Composition Root** |
@@ -157,7 +166,7 @@ Para mais detalhes, veja a [Documentação do Sistema](src/web) na interface web
 
 ## Engine de Regras Tributárias
 
-O coração do sistema é a `TributaryRulesEngine`, que decide quais obrigações cada empresa deve entregar com base no regime tributário. A engine reside no domínio puro, sem dependências externas — um exemplo prático de **Strategy Pattern** + **Domain Service**.
+O coração do sistema é a `TributaryRulesEngine`, que decide quais obrigações cada empresa deve entregar com base no regime tributário. A engine reside no domínio puro, sem dependências externas, um exemplo prático de **Strategy Pattern** + **Domain Service**.
 
 Detalhamento completo: [`docs/tributary-rules-engine.md`](docs/tributary-rules-engine.md).
 
@@ -180,14 +189,14 @@ As decisões arquiteturais estão documentadas como ADRs em [`docs/decisions/`](
 
 ## Testes
 
-### Backend — 163 testes unitários + 4 de integração
+### Backend: 170 testes unitários + 13 de integração
 
 ```bash
 dotnet test src/api/CleanArchReference.Tests/CleanArchReference.Tests.csproj
 dotnet test src/api/CleanArchReference.IntegrationTests/CleanArchReference.IntegrationTests.csproj
 ```
 
-### Frontend — 174 testes (38 arquivos) | Coverage ~87%
+### Frontend: 175 testes (38 arquivos) | Coverage ~84%
 
 ```bash
 cd src/web
